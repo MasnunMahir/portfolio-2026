@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Syed Masnun Mahir — Programmer, Designer & Video Editor</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <!-- Modern Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==========================================
+       DESIGN TOKENS & CSS VARIABLES
+       ========================================== */
+    :root {
+      --primary: #059669;         /* Vibrant Emerald */
+      --primary-deep: #047857;    /* Deep Forest */
+      --primary-dark: #064e3b;    /* Rich Botanical Dark */
+      --primary-light: #ecfdf5;   /* Mint Frost */
+      --primary-border: rgba(5, 150, 105, 0.22);
+      --primary-glow: rgba(16, 185, 129, 0.15);
+
+      --text-dark: #0f172a;       /* Slate Obsidian */
+      --text-muted: #475569;      /* Slate Muted */
+      --text-light: #94a3b8;      /* Caption text */
+
+      --bg-white: #ffffff;
+      --bg-canvas: #fbfdfb;       /* Soft clean off-white */
+      --bg-surface: #f4f8f5;      /* Subtle card surface */
+      --bg-subtle-glow: radial-gradient(circle at 80% 20%, rgba(16, 185, 129, 0.08) 0%, transparent 60%);
+
+      --border-subtle: #e2ece5;
+
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 24px;
+
+      --shadow-sm: 0 2px 10px rgba(6, 78, 59, 0.03);
+      --shadow-md: 0 12px 30px -4px rgba(6, 78, 59, 0.08);
+      --shadow-lg: 0 22px 50px -10px rgba(6, 78, 59, 0.12);
+
+      --font-mono: 'JetBrains Mono', monospace;
+      --font-serif: 'Newsreader', Georgia, serif;
+      --transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    /* ==========================================
+       CUSTOM SCROLLBAR (PC & MAC)
+       ========================================== */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #10b981;
+      border-radius: 9999px;
+      border: 2px solid #f1f5f2;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #059669;
+    }
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: #10b981 #f1f5f2;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text-dark);
+      background-color: var(--bg-canvas);
+      background-image: var(--bg-subtle-glow);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    a {
+      text-decoration: none;
+      color: inherit;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    img {
+      max-width: 100%;
+      display: block;
+    }
+
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 1.5rem;
+    }
+
+    /* Ambient Cursor Spotlight (Desktop) */
+    .cursor-spotlight {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 480px;
+      height: 480px;
+      background: radial-gradient(circle, var(--primary-glow) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      transform: translate(-50%, -50%);
+      z-index: 0;
+      transition: opacity 0.4s ease;
+      opacity: 0.85;
+    }
+
+    .bg-grid {
+      background-image:
+        radial-gradient(rgba(5, 150, 105, 0.08) 1.2px, transparent 1.2px);
+      background-size: 30px 30px;
+    }
+
+    /* ==========================================
+       ANIMATION: SCROLL REVEAL (MOBILE + PC)
+       ========================================== */
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+      will-change: opacity, transform;
+    }
+
+    .reveal-on-scroll.is-revealed {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================
+       ANIMATION: AMBIENT CARD SHEEN (MOBILE + PC)
+       ========================================== */
+    .sheen-wrapper {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .sheen-wrapper::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -150%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.35) 50%, transparent 100%);
+      transform: skewX(-25deg);
+      pointer-events: none;
+      animation: cardSheen 8s infinite cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes cardSheen {
+      0%, 75% { left: -150%; }
+      100% { left: 150%; }
+    }
+
+    /* ==========================================
+       ANIMATION: LIQUID MORPHING AURORA (MOBILE + PC)
+       ========================================== */
+    .hero-aurora-blob {
+      position: absolute;
+      top: -80px;
+      right: -40px;
+      width: clamp(320px, 45vw, 520px);
+      height: clamp(320px, 45vw, 520px);
+      background: linear-gradient(135deg, rgba(52, 211, 153, 0.25) 0%, rgba(5, 150, 105, 0.1) 50%, rgba(16, 185, 129, 0.02) 80%);
+      filter: blur(50px);
+      border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%;
+      animation: morphBlob 16s ease-in-out infinite alternate;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @keyframes morphBlob {
+      0% {
+        border-radius: 42% 58% 70% 30% / 45% 45% 55% 55%;
+        transform: rotate(0deg) scale(1);
+      }
+      50% {
+        border-radius: 58% 42% 38% 62% / 30% 65% 35% 70%;
+        transform: rotate(180deg) scale(1.08);
+      }
+      100% {
+        border-radius: 35% 65% 60% 40% / 55% 30% 70% 45%;
+        transform: rotate(360deg) scale(0.96);
+      }
+    }
+
+    /* ==========================================
+       "SMM" INTRO PRELOADER
+       ========================================== */
+    .preloader {
+      position: fixed;
+      inset: 0;
+      background: #05160e;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.5s ease;
+    }
+
+    .preloader.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .smm-logo-svg {
+      width: clamp(200px, 50vw, 280px);
+      height: auto;
+    }
+
+    .smm-letter-path {
+      stroke: #34d399;
+      stroke-width: 3.5;
+      fill: transparent;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 400;
+      stroke-dashoffset: 400;
+      animation: drawSMM 1.3s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+    }
+
+    .smm-letter-path:nth-child(2) {
+      animation-delay: 0.18s;
+    }
+
+    .smm-letter-path:nth-child(3) {
+      animation-delay: 0.36s;
+    }
+
+    @keyframes drawSMM {
+      to {
+        stroke-dashoffset: 0;
+      }
+    }
+
+    .preloader-tag {
+      margin-top: 1.25rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: rgba(52, 211, 153, 0.8);
+      animation: pulseText 1.2s infinite alternate ease-in-out;
+    }
+
+    @keyframes pulseText {
+      from { opacity: 0.4; transform: translateY(0); }
+      to { opacity: 1; transform: translateY(-2px); }
+    }
+
+    /* ==========================================
+       NAVBAR (FIXED HAMBURGER ALIGNMENT)
+       ========================================== */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background: rgba(251, 253, 251, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: var(--transition);
+    }
+
+    .nav-container {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+    }
+
+    .nav-logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.03em;
+      color: var(--text-dark);
+      user-select: none;
+      line-height: 1;
+    }
+
+    .nav-logo-mark {
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-deep) 100%);
+      color: white;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      font-weight: 800;
+      box-shadow: 0 4px 10px rgba(5, 150, 105, 0.22);
+      flex-shrink: 0;
+    }
+
+    .nav-logo-text {
+      display: inline-block;
+      line-height: 1;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2.25rem;
+      list-style: none;
+    }
+
+    /* CENTER-EXPANDING HOVER UNDERLINE */
+    .nav-links a {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: var(--transition);
+      position: relative;
+      padding: 0.25rem 0;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      width: 0%;
+      height: 2px;
+      bottom: -4px;
+      left: 50%;
+      background: linear-gradient(90deg, var(--primary) 0%, #34d399 100%);
+      border-radius: 9999px;
+      transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1), left 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .nav-links a:hover::after {
+      width: 100%;
+      left: 0%;
+    }
+
+    /* PERFECTLY PROPORTIONED HAMBURGER BUTTON (MATCHES [M] EXACTLY) */
+    .mobile-menu-toggle {
+      display: none;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      margin: 0;
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: 9px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+      flex-shrink: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .mobile-menu-toggle:active {
+      transform: scale(0.92);
+    }
+
+    .hamburger-box {
+      width: 18px;
+      height: 12px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .hamburger-line {
+      width: 100%;
+      height: 2px;
+      background: var(--text-dark);
+      border-radius: 2px;
+      transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+      transform-origin: center;
+      display: block;
+    }
+
+    /* ELASTIC 'X' MORPH ON TOGGLE */
+    .mobile-menu-toggle.open .hamburger-line:nth-child(1) {
+      transform: translateY(5px) rotate(45deg);
+      background: var(--primary);
+    }
+
+    .mobile-menu-toggle.open .hamburger-line:nth-child(2) {
+      opacity: 0;
+      transform: scaleX(0);
+    }
+
+    .mobile-menu-toggle.open .hamburger-line:nth-child(3) {
+      transform: translateY(-5px) rotate(-45deg);
+      background: var(--primary);
+    }
+
+    /* ==========================================
+       BUTTONS & BADGES
+       ========================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.8rem 1.7rem;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      transition: var(--transition);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-deep) 100%);
+      color: #ffffff;
+      border: 1px solid var(--primary-deep);
+      box-shadow: 0 4px 14px rgba(5, 150, 105, 0.25);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(5, 150, 105, 0.35);
+    }
+
+    .btn-secondary {
+      background-color: #ffffff;
+      color: var(--text-dark);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--primary-light);
+      border-color: var(--primary);
+      color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 0.35rem 0.9rem;
+      border-radius: 9999px;
+      border: 1px solid var(--primary-border);
+      cursor: pointer;
+      user-select: none;
+      transition: var(--transition);
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      background-color: var(--primary);
+      border-radius: 50%;
+      position: relative;
+    }
+
+    .pulse-dot::after {
+      content: '';
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      top: 0;
+      left: 0;
+      border-radius: 50%;
+      background: var(--primary);
+      animation: pulse-ring 2.2s infinite ease-out;
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(1); opacity: 0.9; }
+      100% { transform: scale(3.5); opacity: 0; }
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 650px;
+      margin: 0 auto 3.75rem auto;
+    }
+
+    .section-title {
+      font-size: clamp(1.9rem, 4vw, 2.4rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 0.85rem 0 0.75rem;
+      line-height: 1.2;
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+    }
+
+    /* ========================================================
+       SECTION 1: HERO
+       ======================================================== */
+    .hero-section {
+      position: relative;
+      padding: clamp(3.5rem, 8vw, 6.5rem) 0 clamp(4rem, 8vw, 6.5rem);
+      overflow: hidden;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 3.5rem;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-pretitle-row {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .live-time-chip {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      background: #ffffff;
+      padding: 0.35rem 0.85rem;
+      border-radius: 9999px;
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .hero-title {
+      font-size: clamp(2.4rem, 5.5vw, 4rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.1;
+      margin-bottom: 1.35rem;
+      color: var(--text-dark);
+    }
+
+    .hero-title .name-highlight {
+      background: linear-gradient(135deg, #064e3b 0%, #059669 60%, #10b981 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-title .tagline-serif {
+      display: block;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-style: italic;
+      color: var(--text-muted);
+      font-size: clamp(1.4rem, 3.2vw, 2.2rem);
+      letter-spacing: -0.02em;
+      margin-top: 0.2rem;
+    }
+
+    .hero-tagline {
+      font-size: clamp(1rem, 2vw, 1.15rem);
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 2rem;
+      max-width: 520px;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    /* Hero Creator Card */
+    .hero-creator-card {
+      background: rgba(255, 255, 255, 0.95);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      backdrop-filter: blur(12px);
+    }
+
+    .creator-card-header {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding-bottom: 1.35rem;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 1.35rem;
+    }
+
+    .creator-avatar {
+      width: 54px;
+      height: 54px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #064e3b 0%, #059669 100%);
+      color: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.25rem;
+      font-weight: 800;
+      box-shadow: 0 6px 16px rgba(5, 150, 105, 0.25);
+    }
+
+    .creator-meta h4 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--text-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .creator-meta span {
+      font-size: 0.82rem;
+      color: var(--primary-deep);
+      font-weight: 600;
+    }
+
+    .pillars-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .pillar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.8rem 1rem;
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      transition: var(--transition);
+    }
+
+    .pillar-row:hover {
+      background: #ffffff;
+      border-color: var(--primary);
+      transform: translateX(4px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pillar-lhs {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-dark);
+    }
+
+    .pillar-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--primary-deep);
+      background: rgba(5, 150, 105, 0.1);
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+    }
+
+    /* ==========================================
+       MARQUEE RIBBON
+       ========================================= */
+    .marquee-container {
+      width: 100%;
+      overflow: hidden;
+      background: #ffffff;
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 1rem 0;
+      white-space: nowrap;
+    }
+
+    .marquee-track {
+      display: inline-flex;
+      gap: 3rem;
+      animation: marqueeScroll 26s linear infinite;
+    }
+
+    .marquee-item {
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .marquee-bullet {
+      color: var(--primary);
+      font-size: 1.1rem;
+    }
+
+    @keyframes marqueeScroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    /* ==========================================
+       SECTION 2: ABOUT
+       ========================================== */
+    .about-section {
+      padding: 6.5rem 0;
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 4rem;
+      align-items: center;
+    }
+
+    .about-photo-card {
+      position: relative;
+      border-radius: var(--radius-lg);
+      padding: 10px;
+      background: #ffffff;
+      box-shadow: var(--shadow-md);
+      border: 1px solid var(--border-subtle);
+      max-width: 360px;
+      margin: 0 auto;
+    }
+
+    .about-photo {
+      width: 100%;
+      aspect-ratio: 1/1.1;
+      border-radius: calc(var(--radius-lg) - 8px);
+      object-fit: cover;
+      object-position: center 15%;
+      background-color: #e2e8f0;
+    }
+
+    .experience-floating-badge {
+      position: absolute;
+      bottom: -16px;
+      right: 16px;
+      background: var(--text-dark);
+      color: #ffffff;
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-md);
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      z-index: 2;
+    }
+
+    .experience-floating-badge strong {
+      font-size: 1.2rem;
+      color: #34d399;
+    }
+
+    .experience-floating-badge span {
+      font-size: 0.75rem;
+      line-height: 1.25;
+      color: #cbd5e1;
+    }
+
+    .about-text h2 {
+      font-size: clamp(1.8rem, 3.5vw, 2.3rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 1rem 0 1.2rem;
+      line-height: 1.25;
+    }
+
+    .about-text p {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      margin-bottom: 1.35rem;
+      line-height: 1.75;
+    }
+
+    .about-ethos-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.15rem;
+      margin-top: 1.75rem;
+    }
+
+    .ethos-item {
+      background: #ffffff;
+      padding: 1.15rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .ethos-item h4 {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--primary-deep);
+      margin-bottom: 0.25rem;
+    }
+
+    .ethos-item p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 0;
+      line-height: 1.5;
+    }
+
+    /* ==========================================
+       SECTION 3: SKILLS
+       ========================================== */
+    .skills-section {
+      padding: 6.5rem 0;
+    }
+
+    .skills-bento {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .bento-card {
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bento-card:hover {
+      transform: translateY(-5px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .bento-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--primary-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      margin-bottom: 1.25rem;
+    }
+
+    .bento-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      margin-bottom: 0.65rem;
+      letter-spacing: -0.02em;
+    }
+
+    .bento-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 1.5rem;
+      flex-grow: 1;
+    }
+
+    .skill-pills-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-top: auto;
+    }
+
+    .skill-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--bg-surface);
+      color: var(--text-dark);
+      padding: 0.3rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* ========================================================
+       SECTION 4: PROJECTS (CLEAN, SOLID & NO 3D TILT)
+       ======================================================== */
+    .projects-section {
+      padding: 6.5rem 0;
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 2.25rem;
+    }
+
+    .project-card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-sm);
+      transition: var(--transition);
+    }
+
+    .project-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-lg);
+      border-color: var(--primary-border);
+    }
+
+    .browser-mockup {
+      display: flex;
+      flex-direction: column;
+      border-bottom: 1px solid var(--border-subtle);
+      background: #ffffff;
+      position: relative;
+    }
+
+    .browser-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.65rem 1rem;
+      background: #f8faf9;
+      border-bottom: 1px solid #edf2ee;
+    }
+
+    .window-controls {
+      display: flex;
+      gap: 6px;
+    }
+
+    .window-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+
+    .w-red { background: #f87171; }
+    .w-yellow { background: #facc15; }
+    .w-green { background: #4ade80; }
+
+    .browser-address-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #ffffff;
+      border: 1px solid #e2ece5;
+      padding: 0.25rem 0.85rem;
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      max-width: 65%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: var(--transition);
+    }
+
+    .browser-address-bar:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .browser-external-action {
+      color: var(--text-light);
+      display: flex;
+      align-items: center;
+      transition: var(--transition);
+    }
+
+    .browser-external-action:hover {
+      color: var(--primary);
+    }
+
+    /* Scrollable Viewport (Project 1: Rupkotha Mart) */
+    .browser-viewport-scrollable {
+      height: 250px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      position: relative;
+      background: #000000;
+      scroll-behavior: smooth;
+    }
+
+    .browser-viewport-scrollable::-webkit-scrollbar {
+      width: 5px;
+    }
+    .browser-viewport-scrollable::-webkit-scrollbar-track {
+      background: #111827;
+    }
+    .browser-viewport-scrollable::-webkit-scrollbar-thumb {
+      background: #10b981;
+      border-radius: 4px;
+    }
+
+    .browser-viewport-scrollable img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Clean Fixed Viewport (Project 2 & Project 3) */
+    .browser-viewport-clean {
+      height: 250px;
+      position: relative;
+      background: #090c14;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .browser-viewport-clean img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    .project-card:hover .browser-viewport-clean img {
+      transform: scale(1.03);
+    }
+
+    /* Video Play Overlay (Project 3) */
+    .video-play-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.2);
+      transition: var(--transition);
+    }
+
+    .video-play-overlay:hover {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .play-btn-circle {
+      width: 52px;
+      height: 52px;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary-deep);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      transition: var(--transition);
+    }
+
+    .project-card:hover .play-btn-circle {
+      transform: scale(1.1);
+      background: #ffffff;
+      color: var(--primary);
+    }
+
+    .project-body {
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      flex-grow: 1;
+    }
+
+    .project-category-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 0.35rem;
+    }
+
+    .project-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.65rem;
+      color: var(--text-dark);
+    }
+
+    .project-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 1.35rem;
+      flex-grow: 1;
+    }
+
+    .project-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1.5rem;
+      padding-top: 0.85rem;
+      border-top: 1px dashed var(--border-subtle);
+    }
+
+    .project-spec-tag {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      padding: 0.2rem 0.55rem;
+      border-radius: 4px;
+    }
+
+    .project-cta-row {
+      display: flex;
+      width: 100%;
+      margin-top: auto;
+    }
+
+    .btn-visit-site {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: var(--primary-light);
+      color: var(--primary-deep);
+      border: 1px solid var(--primary-border);
+      padding: 0.75rem 1.25rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.9rem;
+      font-weight: 700;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    .btn-visit-site:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    }
+
+    /* ========================================================
+       SECTION 5: OFF THE CLOCK
+       ======================================================== */
+    .passions-section {
+      padding: 6.5rem 0;
+    }
+
+    .passions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .passion-card {
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      transition: var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .passion-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--primary);
+    }
+
+    .passion-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      margin-bottom: 0.9rem;
+      width: fit-content;
+    }
+
+    .badge-madrid { background: #fef3c7; color: #b45309; }
+    .badge-cr7 { background: #fee2e2; color: #b91c1c; }
+    .badge-brazil { background: #dcfce7; color: #15803d; }
+    .badge-tech { background: #e0e7ff; color: #4338ca; }
+    .badge-setup { background: #f1f5f9; color: #334155; }
+    .badge-news { background: #fae8ff; color: #86198f; }
+
+    .passion-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.55rem;
+      color: var(--text-dark);
+    }
+
+    .passion-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    /* ==========================================
+       SECTION 6: CONTACT
+       ========================================== */
+    .contact-section {
+      padding: 6.5rem 0;
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 4rem;
+      align-items: start;
+    }
+
+    .contact-lead h3 {
+      font-size: clamp(1.8rem, 3.5vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin: 1rem 0 0.75rem;
+      line-height: 1.25;
+    }
+
+    .contact-lead p {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      line-height: 1.7;
+      margin-bottom: 2.25rem;
+    }
+
+    .direct-channels {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .channel-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1.1rem 1.25rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: #ffffff;
+      transition: var(--transition);
+      cursor: pointer;
+    }
+
+    .channel-box:hover {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      transform: translateX(4px);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .channel-lhs {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .channel-icon-wrap {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+
+    .channel-box:hover .channel-icon-wrap {
+      background: #ffffff;
+      color: var(--primary-deep);
+    }
+
+    .channel-info h5 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-light);
+      margin-bottom: 0.15rem;
+    }
+
+    .channel-info span {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      word-break: break-all;
+    }
+
+    .copy-pill-indicator {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary-deep);
+      background: rgba(5, 150, 105, 0.1);
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .form-enclosure {
+      background: #ffffff;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .form-group {
+      margin-bottom: 1.35rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      margin-bottom: 0.45rem;
+      color: var(--text-dark);
+    }
+
+    .form-input-field {
+      width: 100%;
+      padding: 0.85rem 1.05rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: var(--bg-canvas);
+      color: var(--text-dark);
+      transition: var(--transition);
+    }
+
+    .form-input-field:focus {
+      outline: none;
+      background: #ffffff;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-glow);
+    }
+
+    textarea.form-input-field {
+      resize: vertical;
+      min-height: 125px;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      background: var(--text-dark);
+      color: #ffffff;
+      padding: 0.8rem 1.4rem;
+      border-radius: var(--radius-md);
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(100px);
+      opacity: 0;
+      transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+      z-index: 9999;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .toast-msg.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+
+    /* ==========================================
+       FOOTER
+       ========================================== */
+    .footer {
+      border-top: 1px solid var(--border-subtle);
+      padding: 2.25rem 0;
+      background: #ffffff;
+    }
+
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.88rem;
+      color: var(--text-light);
+    }
+
+    .back-to-top {
+      color: var(--primary);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .back-to-top:hover {
+      color: var(--primary-deep);
+      transform: translateY(-2px);
+    }
+
+    /* ==========================================
+       MOBILE RESPONSIVENESS & BASELINE ALIGNMENT
+       ========================================== */
+    @media (max-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+      }
+      .about-grid {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+      }
+      .contact-grid {
+        grid-template-columns: 1fr;
+        gap: 3rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 0 1.25rem;
+      }
+      .navbar nav {
+        position: absolute;
+        top: 70px;
+        left: 0;
+        width: 100%;
+      }
+      .nav-links {
+        display: none;
+      }
+      .mobile-menu-toggle {
+        display: flex;
+      }
+      .nav-links.open {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        background: #ffffff;
+        padding: 1.75rem;
+        box-shadow: 0 15px 30px rgba(0,0,0,0.08);
+        border-bottom: 1px solid var(--border-subtle);
+        gap: 1.25rem;
+      }
+      .hero-actions {
+        flex-direction: column;
+        width: 100%;
+      }
+      .hero-actions .btn {
+        width: 100%;
+      }
+      .form-enclosure {
+        padding: 1.5rem;
+      }
+      .about-ethos-row {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body class="bg-grid">
+
+  <!-- ==========================================
+       "SMM" INTRO PRELOADER
+       ========================================== -->
+  <div class="preloader" id="preloader">
+    <svg class="smm-logo-svg" viewBox="0 0 320 120">
+      <path class="smm-letter-path" d="M75,30 C55,20 25,25 25,48 C25,78 78,65 78,92 C78,112 48,115 25,102" />
+      <path class="smm-letter-path" d="M110,105 L110,32 L142,82 L174,32 L174,105" />
+      <path class="smm-letter-path" d="M205,105 L205,32 L237,82 L269,32 L269,105" />
+    </svg>
+    <div class="preloader-tag">Syed Masnun Mahir</div>
+  </div>
+
+  <!-- Interactive Cursor Glow -->
+  <div class="cursor-spotlight" id="spotlight"></div>
+
+  <!-- Toast Notification -->
+  <div class="toast-msg" id="toast">
+    <svg width="18" height="18" fill="none" stroke="#34d399" stroke-width="2.5" viewBox="0 0 24 24">
+      <polyline points="20 6 9 17 4 12"></polyline>
+    </svg>
+    <span id="toastText">Email copied to clipboard!</span>
+  </div>
+
+  <!-- ==========================================
+       NAVIGATION
+       ========================================== -->
+  <header class="navbar">
+    <div class="container nav-container">
+      <a href="#" class="nav-logo">
+        <span class="nav-logo-mark">M</span>
+        <span class="nav-logo-text">Syed Masnun Mahir</span>
+      </a>
+
+      <!-- MATHEMATICALLY ALIGNED MOBILE HAMBURGER BUTTON -->
+      <button class="mobile-menu-toggle" id="menuToggle" aria-label="Toggle navigation">
+        <span class="hamburger-box">
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+          <span class="hamburger-line"></span>
+        </span>
+      </button>
+
+      <nav>
+        <ul class="nav-links" id="navLinks">
+          <li><a href="#about">About</a></li>
+          <li><a href="#skills">What I Do</a></li>
+          <li><a href="#projects">My Work</a></li>
+          <li><a href="#passions">Off The Clock</a></li>
+          <li><a href="#contact">Contact</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ========================================================
+       SECTION 1: HERO
+       ======================================================== -->
+  <section class="hero-section" id="hero">
+    <div class="hero-aurora-blob"></div>
+
+    <div class="container">
+      <div class="hero-grid">
+
+        <!-- Left Column -->
+        <div class="hero-text-side reveal-on-scroll">
+          <div class="hero-pretitle-row">
+            <div class="pill-badge">
+              <span class="pulse-dot"></span>
+              ⚡ Building cool things for the web
+            </div>
+            <div class="live-time-chip">
+              <span>📍 Dhaka, BD</span>
+              <span style="color: var(--primary);">●</span>
+              <span id="liveTime">Loading...</span>
+            </div>
+          </div>
+
+          <h1 class="hero-title">
+            Hey, I’m <span class="name-highlight">Masnun</span>.
+            <span class="tagline-serif">I build software, design brands & edit videos.</span>
+          </h1>
+
+          <p class="hero-tagline">
+            I’m a computer guy from Bangladesh who gets equally excited about clean code, bold design, and cinematic video editing. This is my corner of the internet where I put together everything I make.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#projects" class="btn btn-primary">
+              Check out my work
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </a>
+            <a href="#contact" class="btn btn-secondary">Say hello</a>
+          </div>
+        </div>
+
+        <!-- Right Column: Personal Hub Card -->
+        <div class="hero-creator-side reveal-on-scroll">
+          <div class="hero-creator-card sheen-wrapper">
+
+            <div class="creator-card-header">
+              <div class="creator-avatar">M</div>
+              <div class="creator-meta">
+                <h4>Syed Masnun Mahir</h4>
+                <span>Coder • Designer • Video Editor</span>
+              </div>
+            </div>
+
+            <div class="pillars-stack">
+              <div class="pillar-row">
+                <div class="pillar-lhs">
+                  <svg width="18" height="18" fill="none" stroke="var(--primary)" stroke-width="2.2" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+                  <span>Building Websites & Apps</span>
+                </div>
+                <span class="pillar-badge">React • Python</span>
+              </div>
+
+              <div class="pillar-row">
+                <div class="pillar-lhs">
+                  <svg width="18" height="18" fill="none" stroke="var(--primary)" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                  <span>Logos & Brand Identity</span>
+                </div>
+                <span class="pillar-badge">Illustrator • Figma</span>
+              </div>
+
+              <div class="pillar-row">
+                <div class="pillar-lhs">
+                  <svg width="18" height="18" fill="none" stroke="var(--primary)" stroke-width="2.2" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+                  <span>Documentary & Video Cuts</span>
+                </div>
+                <span class="pillar-badge">Premiere • Grading</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       MARQUEE RIBBON
+       ========================================= -->
+  <div class="marquee-container" aria-hidden="true">
+    <div class="marquee-track">
+      <div class="marquee-item"><span>Clean Web Engineering</span><span class="marquee-bullet">✦</span></div>
+      <div class="marquee-item"><span>Brand & Identity Design</span><span class="marquee-bullet">✦</span></div>
+      <div class="marquee-item"><span>Documentary & Story Editing</span><span class="marquee-bullet">✦</span></div>
+      <div class="marquee-item"><span>User Interface Design</span><span class="marquee-bullet">✦</span></div>
+      <div class="marquee-item"><span>Motion & Sound FX</span><span class="marquee-bullet">✦</span></div>
+      <!-- Loop duplicate -->
+      <div class="marquee-item"><span>Clean Web Engineering</span><span class="marquee-bullet">✦</span></div>
+      <div class="marquee-item"><span>Brand & Identity Design</span><span class="marquee-bullet">✦</span></div>
+      <div class="marquee-item"><span>Documentary & Story Editing</span><span class="marquee-bullet">✦</span></div>
+      <div class="marquee-item"><span>User Interface Design</span><span class="marquee-bullet">✦</span></div>
+      <div class="marquee-item"><span>Motion & Sound FX</span><span class="marquee-bullet">✦</span></div>
+    </div>
+  </div>
+
+  <!-- ==========================================
+       SECTION 2: ABOUT
+       ========================================== -->
+  <section class="about-section" id="about">
+    <div class="container">
+      <div class="about-grid">
+
+        <div class="about-photo-wrapper reveal-on-scroll">
+          <div class="about-photo-card">
+            <img
+              src="masnun-photo.jpg"
+              alt="Syed Masnun Mahir"
+              class="about-photo"
+            />
+            <div class="experience-floating-badge">
+              <strong>Masnun</strong>
+              <span>Maker &<br/>Creator</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-text reveal-on-scroll">
+          <div class="pill-badge">My Story</div>
+          <h2>I love taking ideas and turning them into real things on screen.</h2>
+          <p>
+            I’m Syed Masnun Mahir. I’ve been tinkering with computers and creative software for as long as I can remember. Along the way, I realized I didn't want to choose between writing code and making things look good—so I learned to do both, alongside editing video.
+          </p>
+          <p>
+            When I build a website, I care about fast loading and clean structure. When I design a logo or brand identity, I make sure it feels modern, clean, and memorable. And when I sit down to edit a video, I obsess over pacing, music cues, and storytelling. It’s all about creating stuff I’m genuinely proud to put my name on.
+          </p>
+
+          <div class="about-ethos-row">
+            <div class="ethos-item">
+              <h4>Build It Right</h4>
+              <p>I focus on clean code, fast speeds, and interfaces that people actually enjoy using.</p>
+            </div>
+            <div class="ethos-item">
+              <h4>Small Details Matter</h4>
+              <p>Whether it’s a 1px spacing in Figma or a 2-frame cut in Premiere, the details make the work.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       SECTION 3: SKILLS
+       ========================================== -->
+  <section class="skills-section" id="skills">
+    <div class="container">
+      <div class="section-header reveal-on-scroll">
+        <div class="pill-badge">Everyday Toolkit</div>
+        <h2 class="section-title">What I Work With</h2>
+        <p class="section-subtitle">Here are the tools and skills I use to bring ideas to life on a daily basis.</p>
+      </div>
+
+      <div class="skills-bento">
+
+        <div class="bento-card sheen-wrapper reveal-on-scroll">
+          <div class="bento-icon">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          </div>
+          <h3 class="bento-title">Frontend Development</h3>
+          <p class="bento-desc">Building clean, snappy websites with React, JavaScript, and Tailwind. I make sure everything looks right on phones, tablets, and laptops.</p>
+          <div class="skill-pills-wrap">
+            <span class="skill-pill">JavaScript ES6+</span>
+            <span class="skill-pill">React.js</span>
+            <span class="skill-pill">Tailwind CSS</span>
+            <span class="skill-pill">HTML5 & CSS3</span>
+          </div>
+        </div>
+
+        <div class="bento-card sheen-wrapper reveal-on-scroll">
+          <div class="bento-icon">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M4 17l6-6-6-6M12 19h8"></path></svg>
+          </div>
+          <h3 class="bento-title">Backend & Automation</h3>
+          <p class="bento-desc">Writing Python scripts, handling backend application logic, connecting APIs, and automating repetitive tasks.</p>
+          <div class="skill-pills-wrap">
+            <span class="skill-pill">Python</span>
+            <span class="skill-pill">Node.js</span>
+            <span class="skill-pill">REST APIs</span>
+            <span class="skill-pill">Git / GitHub</span>
+          </div>
+        </div>
+
+        <div class="bento-card sheen-wrapper reveal-on-scroll">
+          <div class="bento-icon">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+          </div>
+          <h3 class="bento-title">Graphic & Brand Design</h3>
+          <p class="bento-desc">Designing clean vector logos, modern brand guides, posters, and social graphics that grab attention and look professional.</p>
+          <div class="skill-pills-wrap">
+            <span class="skill-pill">Adobe Illustrator</span>
+            <span class="skill-pill">Photoshop</span>
+            <span class="skill-pill">Logo Design</span>
+            <span class="skill-pill">Typography</span>
+          </div>
+        </div>
+
+        <div class="bento-card sheen-wrapper reveal-on-scroll">
+          <div class="bento-icon">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+          </div>
+          <h3 class="bento-title">Documentary & Video Editing</h3>
+          <p class="bento-desc">Assembling documentary stories, commercial clips, and YouTube content with tight pacing and smooth audio transitions.</p>
+          <div class="skill-pills-wrap">
+            <span class="skill-pill">Premiere Pro</span>
+            <span class="skill-pill">DaVinci Resolve</span>
+            <span class="skill-pill">Story Editing</span>
+            <span class="skill-pill">Pacing</span>
+          </div>
+        </div>
+
+        <div class="bento-card sheen-wrapper reveal-on-scroll">
+          <div class="bento-icon">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><polygon points="10 8 16 12 10 16 10 8"></polygon></svg>
+          </div>
+          <h3 class="bento-title">Motion FX & Audio</h3>
+          <p class="bento-desc">Adding that extra layer of polish: kinetic titles, clean lower-thirds in After Effects, color grading, and balanced audio mixing.</p>
+          <div class="skill-pills-wrap">
+            <span class="skill-pill">After Effects</span>
+            <span class="skill-pill">Color Grading</span>
+            <span class="skill-pill">Sound Mix</span>
+            <span class="skill-pill">Kinetic Text</span>
+          </div>
+        </div>
+
+        <div class="bento-card sheen-wrapper reveal-on-scroll">
+          <div class="bento-icon">
+            <svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+          </div>
+          <h3 class="bento-title">UI/UX & Wireframing</h3>
+          <p class="bento-desc">Planning user flows and wireframing layouts in Figma before writing code, so websites are simple and intuitive to use.</p>
+          <div class="skill-pills-wrap">
+            <span class="skill-pill">Figma</span>
+            <span class="skill-pill">Wireframing</span>
+            <span class="skill-pill">User Journeys</span>
+            <span class="skill-pill">Layouts</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       SECTION 4: PROJECTS (CLEAN, SOLID & NO 3D HOVER)
+       ======================================================== -->
+  <section class="projects-section" id="projects">
+    <div class="container">
+      <div class="section-header reveal-on-scroll">
+        <div class="pill-badge">Real Projects</div>
+        <h2 class="section-title">Things I’ve Built & Created</h2>
+        <p class="section-subtitle">
+          A few recent projects across web development, visual identity design, and documentary editing.
+        </p>
+      </div>
+
+      <div class="projects-grid">
+
+        <!-- PROJECT 1: WEBSITE (RUPKOTHA MART) -->
+        <div class="project-card reveal-on-scroll">
+          <div class="browser-mockup">
+            <div class="browser-header">
+              <div class="window-controls">
+                <span class="window-dot w-red"></span>
+                <span class="window-dot w-yellow"></span>
+                <span class="window-dot w-green"></span>
+              </div>
+              <a href="https://rupkothamart.onrender.com" target="_blank" rel="noopener noreferrer" class="browser-address-bar" title="Open rupkothamart.onrender.com">
+                <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                <span>rupkothamart.onrender.com</span>
+              </a>
+              <a href="https://rupkothamart.onrender.com" target="_blank" rel="noopener noreferrer" class="browser-external-action" title="Open in new tab">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+              </a>
+            </div>
+
+            <!-- Scrollable Viewport: Rupkotha Mart -->
+            <div class="browser-viewport-scrollable">
+              <img
+                src="input_file_2.jpeg"
+                alt="Rupkotha Mart - Landing Page Preview"
+              />
+            </div>
+          </div>
+
+          <div class="project-body">
+            <span class="project-category-tag">Web Development & E-Commerce</span>
+            <h3 class="project-title">Rupkotha Mart (রূপকথা মার্ট)</h3>
+            <p class="project-desc">
+              An e-commerce product landing page and checkout system I built. Features Bengali typography, an interactive product spec grid, an automatic delivery calculation form, and customer reviews.
+            </p>
+            <div class="project-tags-row">
+              <span class="project-spec-tag">Full-Stack Web</span>
+              <span class="project-spec-tag">Responsive UI</span>
+              <span class="project-spec-tag">Order System</span>
+              <span class="project-spec-tag">Live on Render</span>
+            </div>
+            <div class="project-cta-row">
+              <a href="https://rupkothamart.onrender.com" target="_blank" rel="noopener noreferrer" class="btn-visit-site">
+                Visit Live Website
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M7 17l9.2-9.2M17 17V7H7"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROJECT 2: GRAPHIC DESIGN (AURORA LOGO) -->
+        <div class="project-card reveal-on-scroll">
+          <div class="browser-mockup">
+            <div class="browser-header">
+              <div class="window-controls">
+                <span class="window-dot w-red"></span>
+                <span class="window-dot w-yellow"></span>
+                <span class="window-dot w-green"></span>
+              </div>
+              <div class="browser-address-bar">
+                <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                <span>aurora-brand-identity</span>
+              </div>
+              <span class="browser-external-action">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+              </span>
+            </div>
+
+            <!-- Fixed Clean Logo Showcase: Aurora -->
+            <div class="browser-viewport-clean">
+              <img
+                src="input_file_7.jpeg"
+                alt="Aurora - Innovation For All Logo Design"
+              />
+            </div>
+          </div>
+
+          <div class="project-body">
+            <span class="project-category-tag">Graphic Design & Identity</span>
+            <h3 class="project-title">Aurora — Innovation for All</h3>
+            <p class="project-desc">
+              A minimalist, modern brand mark and visual identity I designed for Aurora. Built with geometric angles, subtle metallic light reflections, and clean typography that gives the mark a modern tech look.
+            </p>
+            <div class="project-tags-row">
+              <span class="project-spec-tag">Logo Design</span>
+              <span class="project-spec-tag">Adobe Illustrator</span>
+              <span class="project-spec-tag">Brand Identity</span>
+              <span class="project-spec-tag">Vector Art</span>
+            </div>
+            <div class="project-cta-row">
+              <a href="#contact" class="btn-visit-site">
+                View Full Artwork & Inquire
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M7 17l9.2-9.2M17 17V7H7"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- PROJECT 3: DOCUMENTARY (CLEAN WINDOW WITHOUT SOUND BAR) -->
+        <div class="project-card reveal-on-scroll">
+          <div class="browser-mockup">
+            <div class="browser-header">
+              <div class="window-controls">
+                <span class="window-dot w-red"></span>
+                <span class="window-dot w-yellow"></span>
+                <span class="window-dot w-green"></span>
+              </div>
+              <a href="https://youtu.be/lkSkhL8sGLA" target="_blank" rel="noopener noreferrer" class="browser-address-bar" title="Watch on YouTube">
+                <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="23 7 16 12 23 17 23 7"></polygon><rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect></svg>
+                <span>youtu.be/lkSkhL8sGLA</span>
+              </a>
+              <a href="https://youtu.be/lkSkhL8sGLA" target="_blank" rel="noopener noreferrer" class="browser-external-action" title="Open in new tab">
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+              </a>
+            </div>
+
+            <!-- Fixed Viewport with Video Play Hover Button -->
+            <div class="browser-viewport-clean">
+              <a href="https://youtu.be/lkSkhL8sGLA" target="_blank" rel="noopener noreferrer" style="width: 100%; height: 100%; position: relative; display: block;" title="Click to watch documentary">
+                <img
+                  src="input_file_5.jpeg"
+                  alt="26 March Independence Day Documentary"
+                />
+                <div class="video-play-overlay">
+                  <div class="play-btn-circle">
+                    <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24">
+                      <polygon points="6 4 20 12 6 20 6 4"></polygon>
+                    </svg>
+                  </div>
+                </div>
+              </a>
+            </div>
+          </div>
+
+          <div class="project-body">
+            <span class="project-category-tag">Documentary & Video Editing</span>
+            <h3 class="project-title">26 March Independence Day Documentary</h3>
+            <p class="project-desc">
+              A historical documentary film I edited and assembled for Jahanara Israil School & College. Highlights historical pacing, custom motion titles, atmospheric music, and multi-layered sound design.
+            </p>
+            <div class="project-tags-row">
+              <span class="project-spec-tag">Premiere Pro</span>
+              <span class="project-spec-tag">Documentary Editing</span>
+              <span class="project-spec-tag">Audio Design</span>
+              <span class="project-spec-tag">Color Grading</span>
+            </div>
+            <div class="project-cta-row">
+              <a href="https://youtu.be/lkSkhL8sGLA" target="_blank" rel="noopener noreferrer" class="btn-visit-site">
+                Watch Full Documentary
+                <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M7 17l9.2-9.2M17 17V7H7"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ========================================================
+       SECTION 5: OFF THE CLOCK
+       ======================================================== -->
+  <section class="passions-section" id="passions">
+    <div class="container">
+      <div class="section-header reveal-on-scroll">
+        <div class="pill-badge">Beyond The Screen</div>
+        <h2 class="section-title">Off The Clock</h2>
+        <p class="section-subtitle">
+          The stuff I care about, support, and get excited about when I’m away from my desk.
+        </p>
+      </div>
+
+      <div class="passions-grid">
+
+        <!-- Passion 1: Real Madrid -->
+        <div class="passion-card sheen-wrapper reveal-on-scroll">
+          <div class="passion-badge badge-madrid">👑 Football Club</div>
+          <h3 class="passion-title">Madridista Forever</h3>
+          <p class="passion-desc">
+            I’ve supported Real Madrid through thick and thin. Watching them pull off impossible Champions League comebacks is one of my favorite things in the world. Hala Madrid, always.
+          </p>
+        </div>
+
+        <!-- Passion 2: CR7 -->
+        <div class="passion-card sheen-wrapper reveal-on-scroll">
+          <div class="passion-badge badge-cr7">⚡ The Idol</div>
+          <h3 class="passion-title">Cristiano Ronaldo (CR7)</h3>
+          <p class="passion-desc">
+            Huge CR7 fan. More than just his goals, it’s his insane discipline, relentless work ethic, and mental strength that inspires me to never settle for half-baked work.
+          </p>
+        </div>
+
+        <!-- Passion 3: Brazil -->
+        <div class="passion-card sheen-wrapper reveal-on-scroll">
+          <div class="passion-badge badge-brazil">🇧🇷 National Team</div>
+          <h3 class="passion-title">Joga Bonito & Brazil</h3>
+          <p class="passion-desc">
+            When international tournaments come around, it’s all about Brazil for me. Football should be fun, energetic, and expressive—the same kind of energy I try to bring into my video edits.
+          </p>
+        </div>
+
+        <!-- Passion 4: Tech Enthusiast -->
+        <div class="passion-card sheen-wrapper reveal-on-scroll">
+          <div class="passion-badge badge-tech">🖥️ Tech Enthusiast</div>
+          <h3 class="passion-title">Gadgets, Hardware & Tools</h3>
+          <p class="passion-desc">
+            I’m genuinely obsessed with consumer electronics, discovering new software tools, tinkering with PC hardware, and testing out the latest tech drops. If there’s a new tool making waves, I’m probably exploring it.
+          </p>
+        </div>
+
+        <!-- Passion 5: Clean Setups -->
+        <div class="passion-card sheen-wrapper reveal-on-scroll">
+          <div class="passion-badge badge-setup">⌨️ Desk & Flow</div>
+          <h3 class="passion-title">Clean Desk & Mechanical Keys</h3>
+          <p class="passion-desc">
+            I love a clean, distraction-free workspace. Having a tactile mechanical keyboard with nice clicky switches and a clean setup just makes writing code and editing videos 10x more fun.
+          </p>
+        </div>
+
+        <!-- Passion 6: Watching News -->
+        <div class="passion-card sheen-wrapper reveal-on-scroll">
+          <div class="passion-badge badge-news">📰 World & Current Affairs</div>
+          <h3 class="passion-title">Keeping Up with the News</h3>
+          <p class="passion-desc">
+            Whenever I step away from the keyboard, you’ll probably find me catching up on global news, world politics, and tech industry updates. I like knowing what’s happening around the world.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       SECTION 6: CONTACT
+       ========================================== -->
+  <section class="contact-section" id="contact">
+    <div class="container">
+      <div class="contact-grid">
+
+        <div class="contact-lead reveal-on-scroll">
+          <div class="pill-badge">Let’s Talk</div>
+          <h3>Got an idea or want to work together?</h3>
+          <p>
+            Whether you want a website built, need a clean brand identity designed, or want to collaborate on a video project—or just want to say hi—feel free to drop a message!
+          </p>
+
+          <div class="direct-channels">
+
+            <div class="channel-box" id="copyEmailBtn" title="Click to copy email address">
+              <div class="channel-lhs">
+                <div class="channel-icon-wrap">
+                  <svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+                    <polyline points="22,6 12,13 2,6"></polyline>
+                  </svg>
+                </div>
+                <div class="channel-info">
+                  <h5>My Email</h5>
+                  <span>masnunmahir3@gmail.com</span>
+                </div>
+              </div>
+              <span class="copy-pill-indicator">Copy</span>
+            </div>
+
+            <a href="https://www.facebook.com/syed.masnun.mahir" target="_blank" rel="noopener noreferrer" class="channel-box">
+              <div class="channel-lhs">
+                <div class="channel-icon-wrap">
+                  <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95C18.05 21.45 22 17.2 22 12z"/>
+                  </svg>
+                </div>
+                <div class="channel-info">
+                  <h5>Facebook</h5>
+                  <span>facebook.com/syed.masnun.mahir</span>
+                </div>
+              </div>
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </a>
+
+            <a href="https://www.instagram.com/masnun_mahir/" target="_blank" rel="noopener noreferrer" class="channel-box">
+              <div class="channel-lhs">
+                <div class="channel-icon-wrap">
+                  <svg width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
+                  </svg>
+                </div>
+                <div class="channel-info">
+                  <h5>Instagram</h5>
+                  <span>instagram.com/masnun_mahir</span>
+                </div>
+              </div>
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
+            </a>
+
+          </div>
+        </div>
+
+        <div class="form-enclosure reveal-on-scroll">
+          <form action="https://api.web3forms.com/submit" method="POST">
+            <!-- PASTE YOUR WEB3FORMS ACCESS KEY HERE -->
+            <input type="hidden" name="access_key" value="YOUR_ACCESS_KEY_HERE">
+            <input type="hidden" name="subject" value="New Message for Syed Masnun Mahir">
+            <input type="checkbox" name="botcheck" style="display: none;">
+
+            <div class="form-group">
+              <label for="fullName" class="form-label">Your Name</label>
+              <input type="text" id="fullName" name="name" class="form-input-field" placeholder="What's your name?" required />
+            </div>
+
+            <div class="form-group">
+              <label for="contactEmail" class="form-label">Email Address</label>
+              <input type="email" id="contactEmail" name="email" class="form-input-field" placeholder="Where can I reach you back?" required />
+            </div>
+
+            <div class="form-group">
+              <label for="contactMsg" class="form-label">Your Message</label>
+              <textarea id="contactMsg" name="message" class="form-input-field" placeholder="Tell me what you have in mind, or just say hello..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+              Send message
+              <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <line x1="22" y1="2" x2="11" y2="13"></line>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+              </svg>
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================
+       FOOTER
+       ========================================== -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <p>&copy; <span id="yearSpan"></span> Syed Masnun Mahir.</p>
+      <a href="#hero" class="back-to-top">
+        Back to top
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path d="M18 15l-6-6-6 6"/>
+        </svg>
+      </a>
+    </div>
+  </footer>
+
+  <!-- ==========================================
+       LIGHTWEIGHT VANILLA JAVASCRIPT
+       ========================================== -->
+  <script>
+    // 1. Intro "SMM" Preloader
+    window.addEventListener('load', () => {
+      setTimeout(() => {
+        const preloader = document.getElementById('preloader');
+        if (preloader) {
+          preloader.classList.add('fade-out');
+        }
+      }, 1400);
+    });
+
+    setTimeout(() => {
+      const preloader = document.getElementById('preloader');
+      if (preloader && !preloader.classList.contains('fade-out')) {
+        preloader.classList.add('fade-out');
+      }
+    }, 2400);
+
+    // 2. Dynamic Year
+    document.getElementById('yearSpan').textContent = new Date().getFullYear();
+
+    // 3. Live Dhaka Time
+    function updateDhakaTime() {
+      const timeElem = document.getElementById('liveTime');
+      if (!timeElem) return;
+      const options = { timeZone: 'Asia/Dhaka', hour: 'numeric', minute: '2-digit', hour12: true };
+      timeElem.textContent = new Intl.DateTimeFormat('en-US', options).format(new Date());
+    }
+    updateDhakaTime();
+    setInterval(updateDhakaTime, 30000);
+
+    // 4. Cursor Spotlight (PC)
+    const spotlight = document.getElementById('spotlight');
+    window.addEventListener('mousemove', (e) => {
+      spotlight.style.left = e.clientX + 'px';
+      spotlight.style.top = e.clientY + 'px';
+    });
+
+    // 5. Mobile Menu Toggle
+    const menuToggle = document.getElementById('menuToggle');
+    const navLinks = document.getElementById('navLinks');
+    menuToggle.addEventListener('click', () => {
+      menuToggle.classList.toggle('open');
+      navLinks.classList.toggle('open');
+    });
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', () => {
+        menuToggle.classList.remove('open');
+        navLinks.classList.remove('open');
+      });
+    });
+
+    // 6. Copy Email Micro-interaction
+    const copyEmailBtn = document.getElementById('copyEmailBtn');
+    const toast = document.getElementById('toast');
+    copyEmailBtn.addEventListener('click', () => {
+      const email = 'masnunmahir3@gmail.com';
+      navigator.clipboard.writeText(email).then(() => {
+        toast.classList.add('show');
+        setTimeout(() => {
+          toast.classList.remove('show');
+        }, 3000);
+      });
+    });
+
+    // 7. SCROLL-TRIGGERED REVEAL ANIMATIONS (MOBILE + PC)
+    const observerOptions = {
+      root: null,
+      rootMargin: '0px',
+      threshold: 0.12
+    };
+
+    const revealObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-revealed');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, observerOptions);
+
+    document.querySelectorAll('.reveal-on-scroll').forEach(el => {
+      revealObserver.observe(el);
+    });
+  </script>
+</body>
+</html>
